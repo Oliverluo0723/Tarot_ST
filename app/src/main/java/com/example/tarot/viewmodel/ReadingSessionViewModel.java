@@ -10,7 +10,7 @@ import com.example.tarot.model.TarotReading;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Owns the in-progress reading and persists its small UI state through process recreation. */
+/** 負責管理抽牌進度與狀態，並利用 SavedStateHandle 防護螢幕旋轉與進度遺失 */
 public class ReadingSessionViewModel extends ViewModel {
 
     public static final String EXTRA_QUESTION = "EXTRA_QUESTION";
@@ -30,7 +30,7 @@ public class ReadingSessionViewModel extends ViewModel {
         this.state = state;
     }
 
-    /** Initialize once from the Activity's launch extras; restored state always takes precedence. */
+    /** 初始化抽牌工作階段；已儲存狀態為優先 */
     public void initialize(String question, String spreadName, List<String> positionMeanings) {
         if (Boolean.TRUE.equals(state.get(STATE_INITIALIZED))
                 && getSavedPositions() != null
@@ -88,7 +88,7 @@ public class ReadingSessionViewModel extends ViewModel {
                 && getCurrentDrawIndex() == positions.size();
     }
 
-    /** Draws and locks the next card, or returns null when the spread/deck is exhausted. */
+    /** 抽取並鎖定下一張牌，若牌庫或牌陣已抽完則回傳 null */
     public TarotCard drawNextCard() {
         ArrayList<String> positions = getSavedPositions();
         ArrayList<TarotCard> remainingCards = getSavedCards(STATE_REMAINING_CARDS);

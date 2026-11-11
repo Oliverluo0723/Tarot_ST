@@ -3,17 +3,22 @@ package com.example.tarot.model;
 import android.os.Parcel;
 import android.os.Parcelable;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 
-public class TarotReading implements Parcelable {
+public class TarotReading implements Serializable, Parcelable {
     private String question;
     private String spreadName;
     private List<String> positionMeanings;
     private List<TarotCard> drawnCards;
     private long timestamp;
 
-    private TarotReading(Parcel in) {
+    protected TarotReading(Parcel in) {
         question = in.readString();
         spreadName = in.readString();
         positionMeanings = in.createStringArrayList();
@@ -74,6 +79,64 @@ public class TarotReading implements Parcelable {
 
     public long getTimestamp() {
         return timestamp;
+    }
+
+    public void setTimestamp(long timestamp) {
+        this.timestamp = timestamp;
+    }
+
+    public JSONObject toJSONObject() throws JSONException {
+        JSONObject json = new JSONObject();
+        json.put("question", question);
+        json.put("spreadName", spreadName);
+        json.put("timestamp", timestamp);
+
+        JSONArray posArray = new JSONArray();
+        if (positionMeanings != null) {
+            for (String pos : positionMeanings) {
+                posArray.put(pos);
+            }
+        }
+        json.put("positionMeanings", posArray);
+
+        JSONArray cardArray = new JSONArray();
+        if (drawnCards != null) {
+            for (TarotCard card : drawnCards) {
+                cardArray.put(card.toJSONObject());
+            }
+        }
+        json.put("drawnCards", cardArray);
+
+        return json;
+    }
+
+    public static TarotReading fromJSONObject(JSONObject json) throws JSONException {
+        String question = json.getString("question");
+        String spreadName = json.getString("spreadName");
+
+        List<String> posList = new ArrayList<>();
+        JSONArray posArray = json.optJSONArray("positionMeanings");
+        if (posArray != null) {
+            for (int i = 0; i < posArray.length(); i++) {
+                posList.add(posArray.getString(i));
+            }
+        }
+
+        TarotReading reading = new TarotReading(question, spreadName, posList);
+        if (json.has("timestamp")) {
+            reading.setTimestamp(json.getLong("timestamp"));
+        }
+
+        List<TarotCard> cardList = new ArrayList<>();
+        JSONArray cardArray = json.optJSONArray("drawnCards");
+        if (cardArray != null) {
+            for (int i = 0; i < cardArray.length(); i++) {
+                cardList.add(TarotCard.fromJSONObject(cardArray.getJSONObject(i)));
+            }
+        }
+        reading.setDrawnCards(cardList);
+
+        return reading;
     }
 
     /**

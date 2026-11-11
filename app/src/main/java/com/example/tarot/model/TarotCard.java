@@ -3,7 +3,12 @@ package com.example.tarot.model;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-public class TarotCard implements Parcelable {
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.Serializable;
+
+public class TarotCard implements Serializable, Parcelable {
     private final int id;
     private final String name;
     private final String englishName;
@@ -16,7 +21,7 @@ public class TarotCard implements Parcelable {
     
     private boolean isReversed; // 抽牌時隨機賦予的正/逆位狀態
 
-    private TarotCard(Parcel in) {
+    protected TarotCard(Parcel in) {
         id = in.readInt();
         name = in.readString();
         englishName = in.readString();
@@ -51,7 +56,7 @@ public class TarotCard implements Parcelable {
     }
 
     public TarotCard copy() {
-        TarotCard card = new TarotCard(id, name, englishName, arcana, suit,
+        TarotCard card = new TarotCard(id, name, englishName, arcana, suit, 
                 uprightKeywords, reversedKeywords, description, reversedDescription);
         card.setReversed(this.isReversed);
         return card;
@@ -115,6 +120,38 @@ public class TarotCard implements Parcelable {
 
     public String getDisplayName() {
         return name + " (" + (isReversed ? "逆位" : "正位") + ")";
+    }
+
+    public JSONObject toJSONObject() throws JSONException {
+        JSONObject json = new JSONObject();
+        json.put("id", id);
+        json.put("name", name);
+        json.put("englishName", englishName);
+        json.put("arcana", arcana);
+        json.put("suit", suit);
+        json.put("uprightKeywords", uprightKeywords);
+        json.put("reversedKeywords", reversedKeywords);
+        json.put("description", description);
+        json.put("reversedDescription", reversedDescription);
+        json.put("isReversed", isReversed);
+        return json;
+    }
+
+    public static TarotCard fromJSONObject(JSONObject json) throws JSONException {
+        int id = json.getInt("id");
+        String name = json.getString("name");
+        String englishName = json.getString("englishName");
+        String arcana = json.getString("arcana");
+        String suit = json.getString("suit");
+        String uprightKeywords = json.getString("uprightKeywords");
+        String reversedKeywords = json.getString("reversedKeywords");
+        String description = json.getString("description");
+        String reversedDescription = json.optString("reversedDescription", description);
+        boolean isReversed = json.getBoolean("isReversed");
+
+        TarotCard card = new TarotCard(id, name, englishName, arcana, suit, uprightKeywords, reversedKeywords, description, reversedDescription);
+        card.setReversed(isReversed);
+        return card;
     }
 
     @Override
